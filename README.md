@@ -31,7 +31,11 @@ A year in review for your Jellyfin server. Every user gets their own year, admin
 
 ## Install
 
-1. In Jellyfin, open **Dashboard > Plugins > Repositories** and add a repository with the URL of this project's `manifest.json`.
+1. In Jellyfin, open **Dashboard > Plugins > Repositories** and add a repository with this URL:
+
+   ```
+   https://raw.githubusercontent.com/loponai/jellyfin-plugin-wrapped/main/manifest.json
+   ```
 2. Open **Catalog**, find **Wrapped** and install it.
 3. Restart Jellyfin.
 
@@ -95,7 +99,7 @@ bash scripts/test.sh    # full end to end test
 JF_IMAGE=jellyfin/jellyfin:10.11 TFM=net9.0 bash scripts/test.sh
 ```
 
-To make a release, run `scripts/build.sh`, upload the two zips from `artifacts/` to a release named `v1.0.0.0`, and commit the updated `manifest.json` (the build writes the zip checksums into it). Replace `OWNER` in the `sourceUrl` lines of `manifest.json` with the account that hosts the project.
+To make a release, run `scripts/build.sh`, upload the two zips from `artifacts/` to a release named `v1.0.0.0`, and commit the updated `manifest.json` (the build writes the zip checksums into it).
 
 The project layout follows the official [jellyfin-plugin-template](https://github.com/jellyfin/jellyfin-plugin-template). `build.yaml` describes the plugin and `manifest.json` is the plugin repository file.
 
