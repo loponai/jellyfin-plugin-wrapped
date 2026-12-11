@@ -18,7 +18,4 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>Gets or sets a value indicating whether Wrapped records its own play history from now on.</summary>
     public bool RecordPlayback { get; set; } = true;
-
-    /// <summary>Gets or sets a value indicating whether hidden users are left out of server totals.</summary>
-    public bool ExcludeHiddenUsers { get; set; } = true;
 }

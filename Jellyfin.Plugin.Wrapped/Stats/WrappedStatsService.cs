@@ -64,12 +64,12 @@ public sealed class WrappedStatsService
     /// <returns>The user or null.</returns>
     public User? GetUser(Guid id) => _users.GetUserById(id);
 
-    /// <summary>Gets the users that count toward server totals.</summary>
+    /// <summary>Gets the users that count toward server totals: everyone who is not disabled.</summary>
     /// <returns>Users.</returns>
+    /// <remarks>Hidden users still count; Jellyfin hides new users from the sign in screen by default.</remarks>
     public IReadOnlyList<User> GetCountedUsers()
         => AllUsers()
             .Where(u => !u.HasPermission(PermissionKind.IsDisabled))
-            .Where(u => !Config.ExcludeHiddenUsers || !u.HasPermission(PermissionKind.IsHidden))
             .ToList();
 
     /// <summary>Builds the year in review for one user, or for the whole server when <paramref name="userId"/> is null.</summary>

@@ -34,12 +34,6 @@
                             </label>
                             <div class="fieldDescription checkboxFieldDescription">Users see totals, top titles and genres for the server. The per person leaderboard stays visible to administrators only.</div>
                         </div>
-                        <div class="checkboxContainer checkboxContainer-withDescription">
-                            <label class="emby-checkbox-label">
-                                <input id="ExcludeHiddenUsers" type="checkbox" is="emby-checkbox" />
-                                <span>Leave hidden users out of the server totals</span>
-                            </label>
-                        </div>
                     </div>
 
                     <div class="verticalSection">
@@ -85,7 +79,7 @@
         <script type="text/javascript">
             (function () {
                 var pluginId = '129f5b55-3254-45f8-8004-ace44485df26';
-                var fields = ['ShowCardFooter', 'AllowUsersToSeeServerTotals', 'ExcludeHiddenUsers', 'RecordPlayback', 'UsePlaybackReporting'];
+                var fields = ['ShowCardFooter', 'AllowUsersToSeeServerTotals', 'RecordPlayback', 'UsePlaybackReporting'];
                 var page = document.querySelector('#WrappedConfigPage');
 
                 page.addEventListener('pageshow', function () {
