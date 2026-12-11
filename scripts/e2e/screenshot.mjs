@@ -19,15 +19,16 @@ const pngSize = (file) => {
   return [b.readUInt32BE(16), b.readUInt32BE(20)];
 };
 
+const serverId = (await (await fetch(`${BASE}/System/Info/Public`)).json()).Id;
 const browser = await chromium.launch({ headless: true });
 
 async function open(token, userId, viewport, scale = 1) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: scale, acceptDownloads: true, colorScheme: 'dark' });
-  await context.addInitScript(([t, u, base]) => {
+  await context.addInitScript(([t, u, base, id]) => {
     localStorage.setItem('jellyfin_credentials', JSON.stringify({
-      Servers: [{ Id: 'test', Name: 'Home Theater', AccessToken: t, UserId: u, ManualAddress: base, DateLastAccessed: Date.now() }]
+      Servers: [{ Id: id, Name: 'Home Theater', AccessToken: t, UserId: u, ManualAddress: base, LocalAddress: base, LastConnectionMode: 2, DateLastAccessed: Date.now() }]
     }));
-  }, [token, userId, BASE]);
+  }, [token, userId, BASE, serverId]);
   const page = await context.newPage();
   page.on('pageerror', (e) => report(`page error: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error') report(`console: ${m.text()}`); });
@@ -121,7 +122,8 @@ async function setFormat(page, fmt) {
     await page.screenshot({ path: path.join(OUT, 'dashboard.png') });
     console.log('dashboard page ok');
   } catch (e) {
-    console.log('dashboard page screenshot skipped:', e.message.split('\n')[0]);
+    console.log('dashboard page screenshot skipped:', e.message.split('\n')[0], 'at', page.url());
+    await page.screenshot({ path: path.join(path.dirname(process.argv[2] || '.test/out/x'), 'dashboard-debug.png') }).catch(() => {});
   }
   strict = true;
   await context.close();

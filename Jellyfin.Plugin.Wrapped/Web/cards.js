@@ -361,15 +361,28 @@
       images: [],
       content: function (ctx, r, imgs, theme, fmt) {
         var sub = plural(t.titles, 'title', 'titles') + ' across ' + plural(t.daysWatched, 'day', 'days');
-        var y = bigNumber(ctx, r, hv.value, hv.unit, theme, fmt === 'wide' ? null : sub);
+        var counts = [
+          [num(t.movies), t.movies === 1 ? 'movie' : 'movies'],
+          [num(t.episodes), t.episodes === 1 ? 'episode' : 'episodes'],
+          [num(t.plays), t.plays === 1 ? 'play' : 'plays']
+        ];
         if (fmt === 'story') {
-          chips(ctx, r, y + 60 * r.s, [
-            [num(t.movies), t.movies === 1 ? 'movie' : 'movies'],
-            [num(t.episodes), t.episodes === 1 ? 'episode' : 'episodes'],
-            [num(t.plays), t.plays === 1 ? 'play' : 'plays']
-          ], theme);
+          var y = bigNumber(ctx, r, hv.value, hv.unit, theme, sub);
+          chips(ctx, r, y + 60 * r.s, counts, theme);
+          // Month by month strip fills the rest of the card.
+          var top = y + 60 * r.s + 150 * r.s + 110 * r.s;
+          var months = st.months || [];
+          if (months.length === 12 && r.y + r.h - top > 220 * r.s) {
+            var hi = months.indexOf(Math.max.apply(null, months));
+            label(ctx, 'Month by month', r.x, top, 24 * r.s, 'rgba(255,255,255,0.5)');
+            columns(ctx, { x: r.x, y: top + 40 * r.s, w: r.w, h: r.y + r.h - top - 40 * r.s, s: r.s },
+              months, MONTHS.map(function (m) { return m.charAt(0); }), hi, theme);
+          }
         } else {
-          chips(ctx, r, r.y + r.h - 150 * r.s, [[num(t.titles), 'titles'], [num(t.daysWatched), 'days']], theme);
+          bigNumber(ctx, { x: r.x, y: r.y, w: r.w * 0.5, h: r.h, s: r.s }, hv.value, hv.unit, theme, sub);
+          var cx = r.x + r.w * 0.55, cw = r.w * 0.45, gap = 16 * r.s;
+          chips(ctx, { x: cx, w: cw, s: r.s }, r.y + 10 * r.s, [[num(t.titles), t.titles === 1 ? 'title' : 'titles'], [num(t.daysWatched), t.daysWatched === 1 ? 'day' : 'days']], theme);
+          chips(ctx, { x: cx, w: cw, s: r.s }, r.y + 10 * r.s + 150 * r.s + gap, counts.slice(0, 2), theme);
         }
       }
     });
@@ -566,20 +579,23 @@
       content: function (ctx, r, imgs, theme, fmt) {
         var y = r.y;
         var posters = [[ts, imgs[0]], [tm, imgs[1]]].filter(function (p) { return p[0]; });
-        if (fmt === 'story' && posters.length) {
-          var gap = 30 * r.s, ph = 520 * r.s, pw = ph / 1.5;
+        var cellH = fmt === 'story' ? 190 * r.s : 170 * r.s;
+        var area = fmt === 'story' ? { x: r.x, y: r.y, w: r.w, h: Math.min(620 * r.s, r.h - 80 * r.s - 3 * cellH) } : r.side;
+        if (area && posters.length) {
+          var gap = 30 * r.s, ph = Math.min(area.h, (area.w - gap) / 2 * 1.5), pw = ph / 1.5;
           var total = posters.length * pw + (posters.length - 1) * gap;
+          var py = area.y + (area.h - ph) / 2;
           posters.forEach(function (p, i) {
-            var x = r.x + (r.w - total) / 2 + i * (pw + gap);
+            var x = area.x + (area.w - total) / 2 + i * (pw + gap);
             ctx.save();
-            ctx.translate(x + pw / 2, y + ph / 2);
+            ctx.translate(x + pw / 2, py + ph / 2);
             ctx.rotate((i ? 1 : -1) * (posters.length > 1 ? 0.045 : 0));
             ctx.shadowColor = 'rgba(0,0,0,0.6)';
             ctx.shadowBlur = 50 * r.s;
             drawPoster(ctx, p[1], -pw / 2, -ph / 2, pw, ph, 22 * r.s, p[0].name, theme);
             ctx.restore();
           });
-          y += ph + 80 * r.s;
+          if (fmt === 'story') y += ph + 80 * r.s;
         }
         var cells = [
           ['Time watched', hv.value + ' ' + hv.unit],
@@ -592,7 +608,7 @@
         var cols = 2, gx = 40 * r.s;
         var cw = (r.w - gx) / cols;
         var rows = Math.ceil(cells.length / cols);
-        var ch = Math.min((r.y + r.h - y) / rows, 170 * r.s);
+        var ch = Math.min((r.y + r.h - y) / rows, cellH);
         cells.forEach(function (c, i) {
           var cx = r.x + (i % cols) * (cw + gx), cy = y + Math.floor(i / cols) * ch;
           label(ctx, c[0], cx, cy + 30 * r.s, 22 * r.s, i < 2 ? theme[1] : 'rgba(255,255,255,0.5)');
@@ -661,7 +677,7 @@
         if (!card.headline) {
           // Big number cards use the whole left side for the number.
           r = { x: lx, y: ly + 40, w: 1200 - lx * 2, h: 520 - ly - 60, s: s };
-          if (card.id === 'summary') r = { x: lx, y: ly + 50, w: 1200 - lx * 2, h: 500 - ly - 50, s: s * 1.15 };
+          if (card.id === 'summary') r = { x: lx, y: ly + 46, w: lw, h: 500 - ly - 46, s: s, side: { x: 590, y: 56, w: 556, h: 518 } };
           if (card.id === 'time') r = { x: lx, y: ly + 30, w: 1200 - lx * 2, h: 470 - ly, s: s * 1.25 };
         }
         card.content(ctx, r, imgs, theme, fmt);

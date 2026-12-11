@@ -52,23 +52,7 @@ log "install plugin ($TFM, targetAbi $ABI)"
 PLUGIN_DIR=".test/config/plugins/Wrapped_1.0.0.0"
 mkdir -p "$PLUGIN_DIR"
 cp "artifacts/$TFM/Jellyfin.Plugin.Wrapped.dll" "$PLUGIN_DIR/"
-cat > "$PLUGIN_DIR/meta.json" <<EOF
-{
-  "category": "General",
-  "changelog": "",
-  "description": "Your year on Jellyfin.",
-  "guid": "129f5b55-3254-45f8-8004-ace44485df26",
-  "name": "Wrapped",
-  "overview": "A year in review for your Jellyfin server",
-  "owner": "wrapped",
-  "targetAbi": "$ABI",
-  "timestamp": "2026-12-10T00:00:00.0000000Z",
-  "version": "1.0.0.0",
-  "status": "Active",
-  "autoUpdate": false,
-  "assemblies": []
-}
-EOF
+cp "artifacts/$TFM/meta.json" "$PLUGIN_DIR/meta.json"
 
 log "test library"
 [ -d node_modules/playwright-core ] || npm ci --silent
