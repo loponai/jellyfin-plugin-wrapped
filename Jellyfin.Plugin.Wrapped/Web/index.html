@@ -1,1 +1,62 @@
-<!doctype html><title>Wrapped</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Wrapped</title>
+<link rel="stylesheet" href="wrapped.css">
+</head>
+<body>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" id="homeLink" href="#">
+    <span class="mark" aria-hidden="true"></span>
+    <span>Wrapped</span>
+  </a>
+  <div class="controls" id="controls" hidden>
+    <div class="pills" id="years" role="tablist" aria-label="Year"></div>
+    <label class="who" id="whoWrap" hidden>
+      <span class="sr">Whose year</span>
+      <select id="who"></select>
+    </label>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero">
+    <div class="loading" id="loading"><span></span><span></span><span></span></div>
+  </section>
+
+  <section class="cards-head" id="cardsHead" hidden>
+    <div>
+      <h2>Share cards</h2>
+      <p>Tap a card to view it full size. Downloads are made right here in your browser.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Card size">
+      <button type="button" class="on" data-fmt="story">Story <small>1080 × 1920</small></button>
+      <button type="button" data-fmt="wide">Wide <small>1200 × 630</small></button>
+    </div>
+  </section>
+  <section class="cards" id="cards"></section>
+  <p class="note" id="note" hidden></p>
+</main>
+
+<div class="viewer" id="viewer" hidden>
+  <button type="button" class="vbtn vclose" id="vClose" aria-label="Close">×</button>
+  <button type="button" class="vbtn vprev" id="vPrev" aria-label="Previous card">‹</button>
+  <figure id="vFigure"></figure>
+  <button type="button" class="vbtn vnext" id="vNext" aria-label="Next card">›</button>
+  <div class="vbar">
+    <button type="button" class="btn" id="vStory">Download story</button>
+    <button type="button" class="btn ghost" id="vWide">Download wide</button>
+  </div>
+</div>
+
+<script src="cards.js"></script>
+<script src="wrapped.js"></script>
+</body>
+</html>

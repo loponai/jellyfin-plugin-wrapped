@@ -1,1 +1,121 @@
-<div>stub</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Wrapped</title>
+</head>
+<body>
+    <div id="WrappedConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:1em 0 1.5em">
+                    <div>
+                        <h2 class="sectionTitle" style="margin:0">Wrapped</h2>
+                        <p style="margin:.4em 0 0;opacity:.75">A year in review for everyone on this server, with share cards made right in the browser.</p>
+                    </div>
+                    <a id="wrappedOpen" is="emby-linkbutton" class="raised button-submit emby-button" target="_blank" rel="noopener" href="#" style="margin:0">
+                        <span>Open Wrapped</span>
+                    </a>
+                </div>
+
+                <form id="WrappedConfigForm">
+                    <div class="verticalSection">
+                        <h3 class="sectionTitle">Sharing</h3>
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input id="ShowCardFooter" type="checkbox" is="emby-checkbox" />
+                                <span>Show "made with Wrapped for Jellyfin" on share cards</span>
+                            </label>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input id="AllowUsersToSeeServerTotals" type="checkbox" is="emby-checkbox" />
+                                <span>Let every user see the whole server year</span>
+                            </label>
+                            <div class="fieldDescription checkboxFieldDescription">Users see totals, top titles and genres for the server. The per person leaderboard stays visible to administrators only.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input id="ExcludeHiddenUsers" type="checkbox" is="emby-checkbox" />
+                                <span>Leave hidden users out of the server totals</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="verticalSection">
+                        <h3 class="sectionTitle">History</h3>
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input id="RecordPlayback" type="checkbox" is="emby-checkbox" />
+                                <span>Record playback time</span>
+                            </label>
+                            <div class="fieldDescription checkboxFieldDescription">Wrapped keeps a small log of what was played and for how long, stored with this server's data. Nothing leaves the server.</div>
+                        </div>
+                        <div class="checkboxContainer checkboxContainer-withDescription">
+                            <label class="emby-checkbox-label">
+                                <input id="UsePlaybackReporting" type="checkbox" is="emby-checkbox" />
+                                <span>Use Playback Reporting history when it is installed</span>
+                            </label>
+                            <div class="fieldDescription checkboxFieldDescription">Reads the Playback Reporting plugin's database (read only) for years it covers. Without either log, Wrapped estimates from what was marked as played.</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div class="verticalSection" style="margin-top:2em">
+                    <h3 class="sectionTitle">A link for every user</h3>
+                    <p style="opacity:.8;line-height:1.5">Every signed in user can open Wrapped at <code id="wrappedUrl">/Wrapped/Web/</code>. To add it to everyone's side menu, add this to the web client's <code>config.json</code>:</p>
+                    <pre style="background:rgba(0,0,0,.3);padding:1em;border-radius:8px;overflow:auto">"menuLinks": [
+  { "name": "Wrapped", "icon": "auto_awesome", "url": "/Wrapped/Web/" }
+]</pre>
+                </div>
+
+                <div class="verticalSection" style="margin-top:1em">
+                    <h3 class="sectionTitle">Preview</h3>
+                    <iframe id="wrappedPreview" title="Wrapped preview" style="width:100%;height:860px;border:0;border-radius:12px;background:#0a0a0f"></iframe>
+                </div>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            (function () {
+                var pluginId = '129f5b55-3254-45f8-8004-ace44485df26';
+                var fields = ['ShowCardFooter', 'AllowUsersToSeeServerTotals', 'ExcludeHiddenUsers', 'RecordPlayback', 'UsePlaybackReporting'];
+                var page = document.querySelector('#WrappedConfigPage');
+
+                page.addEventListener('pageshow', function () {
+                    var url = ApiClient.getUrl('Wrapped/Web/');
+                    page.querySelector('#wrappedOpen').setAttribute('href', url);
+                    page.querySelector('#wrappedUrl').textContent = url;
+                    var frame = page.querySelector('#wrappedPreview');
+                    if (!frame.getAttribute('src')) frame.setAttribute('src', url);
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        fields.forEach(function (f) { page.querySelector('#' + f).checked = !!config[f]; });
+                        Dashboard.hideLoadingMsg();
+                    });
+                });
+
+                page.querySelector('#WrappedConfigForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                        fields.forEach(function (f) { config[f] = page.querySelector('#' + f).checked; });
+                        ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+                            Dashboard.processPluginConfigurationUpdateResult(result);
+                            var frame = page.querySelector('#wrappedPreview');
+                            frame.setAttribute('src', frame.getAttribute('src'));
+                        });
+                    });
+                    return false;
+                });
+            })();
+        </script>
+    </div>
+</body>
+</html>

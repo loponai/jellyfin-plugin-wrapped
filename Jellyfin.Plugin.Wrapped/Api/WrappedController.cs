@@ -5,6 +5,8 @@ using System.Linq;
 using System.Net.Mime;
 using System.Reflection;
 using System.Security.Claims;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using Jellyfin.Plugin.Wrapped.Stats;
 using MediaBrowser.Controller;
 using Microsoft.AspNetCore.Authorization;
@@ -21,6 +23,12 @@ namespace Jellyfin.Plugin.Wrapped.Api;
 public class WrappedController : ControllerBase
 {
     private const string ResourcePrefix = "Jellyfin.Plugin.Wrapped.Web.";
+
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.Never
+    };
 
     private readonly WrappedStatsService _stats;
     private readonly IServerApplicationHost _host;
@@ -79,7 +87,7 @@ public class WrappedController : ControllerBase
     [HttpGet("Me")]
     [Authorize]
     [Produces(MediaTypeNames.Application.Json)]
-    public ActionResult<MeInfo> GetMe()
+    public ActionResult GetMe()
     {
         var userId = CurrentUserId();
         if (userId is null)
@@ -109,7 +117,7 @@ public class WrappedController : ControllerBase
                 .ToList();
         }
 
-        return info;
+        return Json(info);
     }
 
     /// <summary>The year in review.</summary>
@@ -119,7 +127,7 @@ public class WrappedController : ControllerBase
     [HttpGet("Stats")]
     [Authorize]
     [Produces(MediaTypeNames.Application.Json)]
-    public ActionResult<WrappedStats> GetStats([FromQuery] int? year, [FromQuery] string? userId)
+    public ActionResult GetStats([FromQuery] int? year, [FromQuery] string? userId)
     {
         var me = CurrentUserId();
         if (me is null)
@@ -169,8 +177,11 @@ public class WrappedController : ControllerBase
         }
 
         result.ServerName = _host.FriendlyName ?? "Jellyfin";
-        return result;
+        return Json(result);
     }
+
+    // Jellyfin answers in PascalCase; Wrapped keeps its own small API in camelCase for the page.
+    private static JsonResult Json(object value) => new(value, JsonOptions);
 
     private static string ContentType(string file)
     {

@@ -1,0 +1,9 @@
+{
+  "name": "jellyfin-wrapped-tests",
+  "private": true,
+  "description": "Test harness for the Wrapped plugin (not part of the plugin).",
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "1.60.0"
+  }
+}
