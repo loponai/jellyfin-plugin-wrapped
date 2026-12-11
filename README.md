@@ -103,6 +103,10 @@ To make a release, run `scripts/build.sh`, upload the two zips from `artifacts/`
 
 The project layout follows the official [jellyfin-plugin-template](https://github.com/jellyfin/jellyfin-plugin-template). `build.yaml` describes the plugin and `manifest.json` is the plugin repository file.
 
+## How it was made
+
+This plugin was built mostly with AI coding tools (Claude). It is tested end to end on real Jellyfin 10.11 and 12.4 servers by `scripts/test.sh`, and all of the code is here to read.
+
 ## License
 
 MIT. See [LICENSE](LICENSE). The Inter font in `Web/fonts` is under the SIL Open Font License (see `OFL.txt` next to it).
