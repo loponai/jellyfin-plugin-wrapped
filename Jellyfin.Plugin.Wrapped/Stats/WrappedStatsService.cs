@@ -163,7 +163,17 @@ public sealed class WrappedStatsService
 #if NET10_0_OR_GREATER
         return _users.GetUsers();
 #else
-        return _users.Users;
+        // 10.11.0 has a Users property; later 10.11 releases replaced it with GetUsers().
+        // Look up whichever this server has so one build works on every 10.11 release.
+        var type = _users.GetType();
+        var method = type.GetMethod("GetUsers", Type.EmptyTypes);
+        if (method is not null)
+        {
+            return (IEnumerable<User>)method.Invoke(_users, null)!;
+        }
+
+        var prop = type.GetProperty("Users");
+        return prop is not null ? (IEnumerable<User>)prop.GetValue(_users)! : Array.Empty<User>();
 #endif
     }
 
