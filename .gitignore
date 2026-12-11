@@ -1,0 +1,7 @@
+bin/
+obj/
+artifacts/
+.test/
+node_modules/
+*.user
+.vs/

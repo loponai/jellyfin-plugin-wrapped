@@ -1,0 +1,4 @@
+artifacts/
+Jellyfin.Plugin.Wrapped/bin/
+Jellyfin.Plugin.Wrapped/obj/
+.test/
